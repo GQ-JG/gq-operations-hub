@@ -1,0 +1,24 @@
+'use client';
+import {useEffect,useState} from 'react';
+type Mode='login'|'accept'|'recover';
+export default function AuthForm({mode,configured}:{mode:Mode;configured:boolean}){
+ const [email,setEmail]=useState(''),[password,setPassword]=useState(''),[message,setMessage]=useState(''),[busy,setBusy]=useState(false),[link,setLink]=useState<{token_hash:string;type:string;invitation_id?:string}|null>(null),[resetRequested,setResetRequested]=useState(false);
+ const alternate=mode==='accept' && link?.type==='alternate';
+ useEffect(()=>{if(mode==='login')return;const hash=new URLSearchParams(window.location.hash.slice(1));const token=hash.get('token_hash');const kind=hash.get('type');const id=new URLSearchParams(window.location.search).get('invitation');window.history.replaceState(null,'',window.location.pathname);if(token&&kind)setLink({token_hash:token,type:kind,...(id?{invitation_id:id}:{})});else if(mode==='accept')setMessage('Open your invitation link from the development email inbox.');},[mode]);
+ async function submit(e:React.FormEvent){e.preventDefault();if(!configured)return;setBusy(true);setMessage('');try{
+  let url='/api/auth/sign-in',body:Record<string,unknown>={email,password};
+  if(mode==='accept'){
+   url=alternate?'/api/auth/verify-alternate-invitation':'/api/auth/accept';
+   body=alternate?{invitation_id:link?.invitation_id,token_hash:link?.token_hash,email}:{...link,password};
+  }
+  if(mode==='recover'){if(link){url='/api/auth/reset';body={...link,password};}else{url='/api/auth/recover';body={email};}}
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const result=await r.json();if(!r.ok)throw new Error(result.error||'Please try again.');
+  if(alternate){setMessage('Check the primary inbox for the link to finish setting up the account.');setResetRequested(true);}
+  else if(mode==='recover'&&!link){setMessage(result.message);setResetRequested(true);}else if(result.signInRequired)window.location.assign('/login?recovered=1');else window.location.assign('/workspace');
+ }catch(e){setMessage(e instanceof Error?e.message:'Unable to complete this request.');}finally{setBusy(false);}}
+ return <div className="gq-foundation auth-page"><div className="auth-story"><a className="auth-wordmark" href="/" aria-label="GQ Operations Hub"><img src="/brand/logo/gq-monogram.png" alt="" width="48" height="48"/><span>OPERATIONS HUB</span></a><div><div className="eyebrow">A CLEARER WAY TO WORK</div><h1>People.<br/>Knowledge.<br/>One workspace.</h1><p>The foundation for a more connected GQ.</p></div><span className="auth-development">Development · Test accounts only</span></div><main className="auth-form-wrap"><div className="auth-form"><div className="eyebrow">GQ OPERATIONS HUB</div><h1>{alternate?'Verify your invitation':mode==='accept'?'Your workspace is waiting.':mode==='recover'?'Get back to your workspace.':'Welcome back.'}</h1><p>{alternate?'Confirm the address that received this invitation. We’ll send the setup link to the employee’s primary inbox.':mode==='accept'?'Accept your invitation and choose a password.':mode==='recover'?'Recover access to an existing authorized test account.':'Sign in with your invited development account.'}</p>{!configured&&<div className="inline-note" role="status">The development Supabase service is not configured. Sign-in is unavailable until the local services are connected.</div>}<form onSubmit={submit}>
+ {(alternate||mode==='login'||mode==='recover'&&!link)&&<label>{alternate?'Email address that received this invitation':'Work email'}<input autoComplete="username" type="email" value={email} onChange={e=>setEmail(e.target.value)} required disabled={!configured||busy||resetRequested}/></label>}
+ {!alternate&&(mode!=='recover'||!!link)&&<label>{mode==='login'?'Password':'Choose a password'}<input autoComplete={mode==='login'?'current-password':'new-password'} type="password" minLength={mode==='login'?undefined:14} maxLength={128} value={password} onChange={e=>setPassword(e.target.value)} required disabled={!configured||busy}/>{mode!=='login'&&<small>At least 14 characters.</small>}</label>}
+ <button className="button orange-button" disabled={!configured||busy||mode==='accept'&&!link||resetRequested}>{busy?'Please wait…':alternate?'Verify recipient email':mode==='accept'?'Accept invitation':mode==='recover'?(link?'Set new password':'Send recovery email'):'Sign in'}</button>
+ </form>{message&&<p className="form-message" role="status">{message}</p>}<div className="auth-form-links">{mode==='login'?<a href="/recover">Forgot your password?</a>:<a href="/login">Back to sign in</a>}</div><p className="small">Invitation only. There is no public account registration. Real employee onboarding is not enabled in this development version.</p></div></main></div>;
+}

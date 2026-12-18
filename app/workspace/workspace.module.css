@@ -1,0 +1,61 @@
+.hero {
+  position: relative;
+  min-height: 18rem;
+  padding: clamp(var(--gq-space-8), 5vw, var(--gq-space-14));
+  overflow: hidden;
+  border: var(--gq-border-width) solid #5d5d5d;
+  border-radius: var(--gq-radius-lg);
+  color: var(--gq-color-text-inverse);
+  background: var(--gq-brand-matterhorn);
+  box-shadow: var(--gq-shadow-sm);
+}
+
+.hero::after {
+  position: absolute;
+  right: -5rem;
+  bottom: -8rem;
+  width: 22rem;
+  height: 22rem;
+  border: 1px solid rgb(203 164 113 / 34%);
+  border-radius: 50%;
+  content: '';
+}
+
+.heroLabel {
+  position: relative;
+  z-index: 1;
+  color: #ead8bd;
+  font-family: var(--gq-font-technical);
+  font-size: var(--gq-type-11);
+  letter-spacing: var(--gq-tracking-technical);
+  text-transform: uppercase;
+}
+
+.hero h2 {
+  position: relative;
+  z-index: 1;
+  max-width: 16ch;
+  margin: var(--gq-space-5) 0 var(--gq-space-4);
+  color: var(--gq-color-text-inverse);
+  font-family: var(--gq-font-editorial);
+  font-size: clamp(var(--gq-type-32), 5vw, 3.75rem);
+  line-height: 1.02;
+}
+
+.hero p {
+  position: relative;
+  z-index: 1;
+  max-width: 42rem;
+  margin: 0;
+  color: #e1e1e1;
+  font-size: var(--gq-type-16);
+  line-height: var(--gq-leading-relaxed);
+}
+
+@media (max-width: 760px) {
+  .hero {
+    min-height: 22rem;
+    padding: var(--gq-space-8) var(--gq-space-6);
+  }
+
+}

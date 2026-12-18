@@ -1,0 +1,34 @@
+node_modules
+.next/
+out/
+.env*
+!.env.example
+*.tsbuildinfo
+.DS_Store
+.openai/sites.local.json
+
+# Supabase CLI temporary files
+supabase/.temp/
+
+# Supabase local development metadata
+supabase/.branches/
+
+# Local hosting and validation artifacts
+/.vercel/
+/.openai/hosting.json
+/.publication-tmp/
+*.log
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.dump
+*.sql.gz
+*.backup
+*.bundle
+/tmp/
+/temp/
+/backups/
+/public/review/
